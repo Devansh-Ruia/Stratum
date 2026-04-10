@@ -1,0 +1,52 @@
+[
+  {
+    "id": "a1b2c3d4-0001-4000-8000-000000000001",
+    "name": "Chrome-Tanned Full Grain Leather",
+    "tags": ["leather", "premium", "traditional"],
+    "cost_per_unit": 12.50,
+    "sustainability_score": 4,
+    "tactile_type": "smooth",
+    "description": "Traditional chrome-tanned cowhide with supple finish. Develops slight patina over 12+ months. Industry standard for luxury goods.",
+    "composition": "100% bovine leather, chrome tanning agents, aniline dye, beeswax finish"
+  },
+  {
+    "id": "a1b2c3d4-0002-4000-8000-000000000002",
+    "name": "Recycled Ocean Plastic Composite",
+    "tags": ["recycled", "plastic", "sustainable", "marine"],
+    "cost_per_unit": 4.25,
+    "sustainability_score": 9,
+    "tactile_type": "textured",
+    "description": "Compression-molded sheet made from recovered ocean-bound plastics. Visible speckle texture from mixed polymer sources. UV-stable.",
+    "composition": "85% recycled HDPE/PP blend (ocean-sourced), 15% virgin PE binder, UV stabilizer additive"
+  },
+  {
+    "id": "a1b2c3d4-0003-4000-8000-000000000003",
+    "name": "Bamboo Fiber Composite",
+    "tags": ["bamboo", "natural", "sustainable", "lightweight"],
+    "cost_per_unit": 7.80,
+    "sustainability_score": 8,
+    "tactile_type": "textured",
+    "description": "Pressed bamboo fiber board with visible grain. Lightweight, strong, rapidly renewable. Not waterproof without coating.",
+    "composition": "90% moso bamboo fiber, 10% bio-resin binder (soy-based)"
+  },
+  {
+    "id": "a1b2c3d4-0004-4000-8000-000000000004",
+    "name": "Brushed Aluminum 6061-T6",
+    "tags": ["metal", "aluminum", "industrial", "durable"],
+    "cost_per_unit": 9.00,
+    "sustainability_score": 5,
+    "tactile_type": "smooth",
+    "description": "Mill-finished aluminum alloy with linear brush texture. High strength-to-weight ratio. Fully recyclable but energy-intensive primary production.",
+    "composition": "Aluminum 6061-T6 alloy (Al 97.9%, Mg 1.0%, Si 0.6%, Cu 0.28%)"
+  },
+  {
+    "id": "a1b2c3d4-0005-4000-8000-000000000005",
+    "name": "Natural Cork Sheet",
+    "tags": ["cork", "natural", "sustainable", "lightweight"],
+    "cost_per_unit": 3.50,
+    "sustainability_score": 10,
+    "tactile_type": "soft",
+    "description": "Harvested cork bark, agglomerated and pressed. Naturally antimicrobial, hypoallergenic. Bark regrows — zero-harm harvest cycle.",
+    "composition": "100% Quercus suber cork, pressed with natural suberin resin (no added binders)"
+  }
+]
