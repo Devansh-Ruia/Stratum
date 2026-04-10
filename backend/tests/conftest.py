@@ -6,6 +6,11 @@ from fakeredis.aioredis import FakeRedis
 from app.database import Base
 from app.core.dependencies import get_db, get_redis
 
+# Import all models so Base.metadata registers them
+import app.auth.models  # noqa: F401
+import app.catalog.models  # noqa: F401
+import app.sessions.models  # noqa: F401
+
 # Test database — created by infra/init.sql
 TEST_DATABASE_URL = "postgresql+asyncpg://stratum:stratum_dev@localhost:5432/stratum_test"
 
