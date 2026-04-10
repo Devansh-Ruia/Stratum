@@ -2,7 +2,32 @@
   "permissions": {
     "allow": [
       "Bash(git add:*)",
-      "Bash(git commit -m ':*)"
+      "Bash(git commit -m ':*)",
+      "Bash(docker-compose up:*)",
+      "Bash(where docker:*)",
+      "Bash(docker info:*)",
+      "Bash(where psql:*)",
+      "Bash(where redis-cli:*)",
+      "Bash(TOKEN_SECRET=dev-secret-placeholder ANTHROPIC_API_KEY=sk-placeholder docker-compose up -d postgres redis)",
+      "Bash(pip install:*)",
+      "Bash(docker-compose ps:*)",
+      "Bash(python -m pytest tests/test_health.py -v)",
+      "Bash(alembic revision:*)",
+      "Bash(python -m alembic revision --autogenerate -m \"initial schema — all 6 tables\")",
+      "Bash(python -c \"import alembic; import os; print\\(os.path.dirname\\(alembic.__file__\\)\\)\")",
+      "Bash(python -m alembic upgrade head)",
+      "Bash(pytest tests/test_health.py -v)",
+      "Bash(python -m pytest tests/test_auth.py -v)",
+      "Bash(python -c \"import bcrypt; print\\(bcrypt.__version__\\)\")",
+      "Bash(python -m pytest tests/ -v)",
+      "Bash(python -m pytest tests/test_auth.py::TestRegister::test_register_success -v)",
+      "Bash(python -c \"import pytest_asyncio; print\\(pytest_asyncio.__version__\\)\")",
+      "Bash(python seed.py)",
+      "Bash(git -C /c/Users/super/Downloads/Desktop/Stratum add backend/seed.py backend/seed_materials.json assets/textures/)",
+      "Bash(git -C /c/Users/super/Downloads/Desktop/Stratum status)",
+      "Bash(git -C /c/Users/super/Downloads/Desktop/Stratum commit -m ':*)",
+      "Bash(python -m pytest tests/test_advisor.py -v)",
+      "Bash(python -m pytest tests/test_sessions.py -v)"
     ]
   }
 }
