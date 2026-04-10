@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 
 from sqlalchemy import String, Date, Numeric, ForeignKey, Text, CheckConstraint
 from sqlalchemy.dialects.postgresql import UUID, TIMESTAMP
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -43,6 +43,10 @@ class Session(Base):
         TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
 
+    material_selections: Mapped[list["MaterialSelection"]] = relationship(
+        back_populates="session", lazy="selectin"
+    )
+
 
 class MaterialSelection(Base):
     __tablename__ = "material_selections"
@@ -57,3 +61,5 @@ class MaterialSelection(Base):
     selected_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
+
+    session: Mapped["Session"] = relationship(back_populates="material_selections")

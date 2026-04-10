@@ -18,8 +18,10 @@ def create_app() -> FastAPI:
 
     from app.auth.router import router as auth_router
     from app.catalog.router import router as catalog_router
+    from app.sessions.router import router as sessions_router
     app.include_router(auth_router)
     app.include_router(catalog_router)
+    app.include_router(sessions_router)
 
     @app.get("/health")
     async def health():
