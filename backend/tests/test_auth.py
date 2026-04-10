@@ -60,3 +60,42 @@ class TestRegister:
     async def test_register_short_password(self, client):
         response = await client.post("/auth/register", json={"username": "shortpw", "password": "short"})
         assert response.status_code == 422
+
+
+class TestLogin:
+    async def test_login_success_returns_access_token(self, client):
+        await create_test_user(client, "loginuser", "securepass123")
+        response = await client.post("/auth/login", json={
+            "username": "loginuser",
+            "password": "securepass123",
+        })
+        assert response.status_code == 200
+        data = response.json()
+        assert "access_token" in data
+        assert data["token_type"] == "bearer"
+
+    async def test_login_sets_refresh_cookie(self, client):
+        await create_test_user(client, "cookieuser", "securepass123")
+        response = await client.post("/auth/login", json={
+            "username": "cookieuser",
+            "password": "securepass123",
+        })
+        assert "set-cookie" in response.headers
+        cookie = response.headers["set-cookie"]
+        assert "refresh_token=" in cookie
+        assert "httponly" in cookie.lower()
+
+    async def test_login_wrong_password(self, client):
+        await create_test_user(client, "wrongpw", "securepass123")
+        response = await client.post("/auth/login", json={
+            "username": "wrongpw",
+            "password": "wrongpassword",
+        })
+        assert response.status_code == 401
+
+    async def test_login_nonexistent_user(self, client):
+        response = await client.post("/auth/login", json={
+            "username": "ghost",
+            "password": "doesntmatter",
+        })
+        assert response.status_code == 401
