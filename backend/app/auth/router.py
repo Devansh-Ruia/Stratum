@@ -9,6 +9,7 @@ from app.auth.models import RefreshToken, User
 from app.auth.schemas import LoginIn, RegisterIn, TokenOut, UserOut
 from app.config import settings
 from app.core.dependencies import get_db
+from app.core.rate_limit import auth_rate_limit
 from app.core.security import (
     create_access_token,
     generate_refresh_token,
@@ -19,7 +20,7 @@ from app.core.security import (
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(auth_rate_limit)])
 
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)

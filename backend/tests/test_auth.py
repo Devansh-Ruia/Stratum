@@ -137,3 +137,19 @@ class TestRefresh:
     async def test_refresh_no_cookie(self, client):
         response = await client.post("/auth/refresh")
         assert response.status_code == 401
+
+
+class TestRateLimit:
+    async def test_auth_rate_limit_blocks_after_threshold(self, client):
+        for i in range(10):
+            await client.post("/auth/register", json={
+                "username": f"ratelimit{i}",
+                "password": "securepass123",
+            })
+
+        response = await client.post("/auth/register", json={
+            "username": "ratelimit_blocked",
+            "password": "securepass123",
+        })
+        assert response.status_code == 429
+        assert "retry-after" in response.headers
