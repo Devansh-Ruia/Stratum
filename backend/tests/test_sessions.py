@@ -1,4 +1,6 @@
 import uuid
+from unittest.mock import AsyncMock, patch, MagicMock
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.catalog.models import Material
 from tests.conftest import create_user_and_auth
@@ -150,18 +152,24 @@ class TestListSessions:
 
 
 class TestSelectMaterial:
-    async def test_select_records_and_returns_advisor(self, client, db_session):
+    async def test_select_records_and_returns_advisor(self, client, db_session, fake_redis):
         headers = await create_user_and_auth(client)
         brief_id = await _create_brief(client, headers)
         session_resp = await client.post("/sessions", headers=headers, json={"brief_id": brief_id})
         session_id = session_resp.json()["id"]
         mat = await _seed_material(db_session)
 
-        response = await client.post(
-            f"/sessions/{session_id}/select",
-            headers=headers,
-            json={"material_id": str(mat.id)},
-        )
+        mock_response = MagicMock()
+        mock_response.content = [MagicMock(text="Material looks good.")]
+
+        with patch("app.advisor.brief_cop.anthropic_client") as mock_client:
+            mock_client.messages.create = AsyncMock(return_value=mock_response)
+
+            response = await client.post(
+                f"/sessions/{session_id}/select",
+                headers=headers,
+                json={"material_id": str(mat.id)},
+            )
         assert response.status_code == 200
         data = response.json()
         assert data["selection"]["material_id"] == str(mat.id)
@@ -194,3 +202,74 @@ class TestSelectMaterial:
             json={"material_id": str(uuid.uuid4())},
         )
         assert response.status_code == 404
+
+
+class TestSelectWithAdvisor:
+    async def test_select_returns_real_advisor_response(self, client, db_session, fake_redis):
+        headers = await create_user_and_auth(client)
+        brief_id = await _create_brief(client, headers)
+        session_resp = await client.post("/sessions", headers=headers, json={"brief_id": brief_id})
+        session_id = session_resp.json()["id"]
+        mat = await _seed_material(db_session)
+
+        mock_response = MagicMock()
+        mock_response.content = [MagicMock(text="Sustainability score of 5 is below your high target.")]
+
+        with patch("app.advisor.brief_cop.anthropic_client") as mock_client:
+            mock_client.messages.create = AsyncMock(return_value=mock_response)
+
+            response = await client.post(
+                f"/sessions/{session_id}/select",
+                headers=headers,
+                json={"material_id": str(mat.id)},
+            )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert "Sustainability score" in data["advisor_response"]
+
+    async def test_select_succeeds_even_when_advisor_fails(self, client, db_session, fake_redis):
+        headers = await create_user_and_auth(client)
+        brief_id = await _create_brief(client, headers)
+        session_resp = await client.post("/sessions", headers=headers, json={"brief_id": brief_id})
+        session_id = session_resp.json()["id"]
+        mat = await _seed_material(db_session)
+
+        with patch("app.advisor.brief_cop.anthropic_client") as mock_client:
+            mock_client.messages.create = AsyncMock(side_effect=Exception("API down"))
+
+            response = await client.post(
+                f"/sessions/{session_id}/select",
+                headers=headers,
+                json={"material_id": str(mat.id)},
+            )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["selection"]["material_id"] == str(mat.id)
+        assert "Couldn't reach the advisor" in data["advisor_response"]
+
+    async def test_select_with_advisor_rate_limit(self, client, db_session, fake_redis):
+        headers = await create_user_and_auth(client)
+        brief_id = await _create_brief(client, headers)
+        session_resp = await client.post("/sessions", headers=headers, json={"brief_id": brief_id})
+        session_id = session_resp.json()["id"]
+        mat = await _seed_material(db_session)
+
+        # Simulate hitting the rate limit
+        from app.core.security import decode_access_token
+        token = headers["Authorization"].split(" ")[1]
+        user_id = decode_access_token(token)["sub"]
+        await fake_redis.set(f"ratelimit:stingy:advisor:{user_id}", "21")
+        await fake_redis.expire(f"ratelimit:stingy:advisor:{user_id}", 60)
+
+        response = await client.post(
+            f"/sessions/{session_id}/select",
+            headers=headers,
+            json={"material_id": str(mat.id)},
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["selection"]["material_id"] == str(mat.id)
+        assert "cooling down" in data["advisor_response"]

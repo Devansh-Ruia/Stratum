@@ -1,3 +1,4 @@
+import logging
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -5,9 +6,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.advisor.brief_cop import BriefCop, FALLBACK_RESPONSE, RATE_LIMIT_RESPONSE
 from app.auth.models import User
 from app.catalog.models import Material
-from app.core.dependencies import get_current_user, get_db
+from app.core.dependencies import get_current_user, get_db, get_redis
 from app.sessions.models import Brief, MaterialSelection, Session
 from app.sessions.schemas import (
     BriefIn,
@@ -17,6 +19,8 @@ from app.sessions.schemas import (
     SessionIn,
     SessionOut,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["sessions"])
 
@@ -135,13 +139,14 @@ async def select_material(
     body: SelectIn,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
+    redis=Depends(get_redis),
 ):
     # Validate session ownership
     result = await db.execute(
         select(Session).where(Session.id == session_id, Session.user_id == user.id)
     )
-    session = result.scalar_one_or_none()
-    if session is None:
+    session_obj = result.scalar_one_or_none()
+    if session_obj is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
 
     # Validate material exists
@@ -155,7 +160,32 @@ async def select_material(
     await db.commit()
     await db.refresh(selection)
 
+    # Advisor call — best effort, never blocks the selection
+    advisor_response = FALLBACK_RESPONSE
+
+    advisor_key = f"ratelimit:stingy:advisor:{user.id}"
+    advisor_count = await redis.incr(advisor_key)
+    if advisor_count == 1:
+        await redis.expire(advisor_key, 60)
+
+    if advisor_count > 20:
+        logger.info("BriefCop rate limited for user=%s", user.id)
+        advisor_response = RATE_LIMIT_RESPONSE
+    else:
+        # Fetch full brief and material for Claude context
+        brief_result = await db.execute(
+            select(Brief).where(Brief.id == session_obj.brief_id)
+        )
+        brief = brief_result.scalar_one()
+
+        mat_full_result = await db.execute(
+            select(Material).where(Material.id == body.material_id)
+        )
+        mat_full = mat_full_result.scalar_one()
+
+        advisor_response = await BriefCop.evaluate(brief, mat_full)
+
     return SelectResponse(
         selection=selection,
-        advisor_response="Advisor not yet wired — check your brief manually.",
+        advisor_response=advisor_response,
     )
