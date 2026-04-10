@@ -34,3 +34,29 @@ class TestJWT:
 
     def test_invalid_token_returns_none(self):
         assert decode_access_token("garbage.token.here") is None
+
+
+# ── Import helpers ──
+from tests.conftest import create_test_user
+
+
+class TestRegister:
+    async def test_register_success(self, client):
+        response = await client.post("/auth/register", json={
+            "username": "newuser",
+            "password": "securepass123",
+        })
+        assert response.status_code == 201
+        data = response.json()
+        assert data["username"] == "newuser"
+        assert "id" in data
+        assert "password_hash" not in data
+
+    async def test_register_duplicate_username(self, client):
+        await client.post("/auth/register", json={"username": "dupe", "password": "securepass123"})
+        response = await client.post("/auth/register", json={"username": "dupe", "password": "securepass123"})
+        assert response.status_code == 409
+
+    async def test_register_short_password(self, client):
+        response = await client.post("/auth/register", json={"username": "shortpw", "password": "short"})
+        assert response.status_code == 422
