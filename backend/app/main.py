@@ -17,7 +17,9 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Stratum", version="0.1.0", lifespan=lifespan)
 
     from app.auth.router import router as auth_router
+    from app.catalog.router import router as catalog_router
     app.include_router(auth_router)
+    app.include_router(catalog_router)
 
     @app.get("/health")
     async def health():
