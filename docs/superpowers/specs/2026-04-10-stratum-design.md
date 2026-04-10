@@ -296,6 +296,8 @@ The Quest headset is not a browser. Cookie handling is not automatic.
 ### Seeding
 `seed.py` reads `seed_materials.json` and inserts into DB. Uses `INSERT ... ON CONFLICT (id) DO UPDATE` — idempotent, re-runnable.
 
+**Texture validation**: before inserting each material, `seed.py` checks that `assets/textures/{material_id}/` exists and contains all 4 required files (`albedo.png`, `roughness.png`, `metallic.png`, `normal.png`). If any are missing, logs a clear error naming the missing directory/files and skips that material. This prevents silent broken texture URLs that would only surface when a designer selects the material in the headset.
+
 ### Unity Side
 
 **`MaterialCatalogLoader.cs`**: fetches `GET /materials` on session start, caches list in memory. Does not prefetch textures.
