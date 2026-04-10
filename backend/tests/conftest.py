@@ -15,7 +15,7 @@ import app.sessions.models  # noqa: F401
 TEST_DATABASE_URL = "postgresql+asyncpg://stratum:stratum_dev@localhost:5432/stratum_test"
 
 
-@pytest_asyncio.fixture(scope="session")
+@pytest_asyncio.fixture(scope="session", loop_scope="session")
 async def test_engine():
     engine = create_async_engine(TEST_DATABASE_URL)
     async with engine.begin() as conn:
