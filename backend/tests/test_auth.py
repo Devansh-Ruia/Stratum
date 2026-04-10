@@ -99,3 +99,41 @@ class TestLogin:
             "password": "doesntmatter",
         })
         assert response.status_code == 401
+
+
+class TestRefresh:
+    async def _login_and_get_cookie(self, client, username="refreshuser", password="securepass123"):
+        await create_test_user(client, username, password)
+        response = await client.post("/auth/login", json={"username": username, "password": password})
+        cookie_header = response.headers.get("set-cookie", "")
+        for part in cookie_header.split(";"):
+            if part.strip().startswith("refresh_token="):
+                return part.strip().split("=", 1)[1]
+        return None
+
+    async def test_refresh_returns_new_access_token(self, client):
+        raw_token = await self._login_and_get_cookie(client)
+        assert raw_token is not None
+
+        response = await client.post(
+            "/auth/refresh",
+            cookies={"refresh_token": raw_token},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert "access_token" in data
+
+    async def test_refresh_rotates_token(self, client):
+        raw_token = await self._login_and_get_cookie(client, "rotateuser", "securepass123")
+
+        # First refresh — should work
+        response = await client.post("/auth/refresh", cookies={"refresh_token": raw_token})
+        assert response.status_code == 200
+
+        # Replay old token — should fail (revoked)
+        response = await client.post("/auth/refresh", cookies={"refresh_token": raw_token})
+        assert response.status_code == 401
+
+    async def test_refresh_no_cookie(self, client):
+        response = await client.post("/auth/refresh")
+        assert response.status_code == 401
