@@ -95,8 +95,9 @@ stratum/
 │   │   │   │   └── AdvisorSpeaker.cs
 │   │   │   ├── Brief/
 │   │   │   │   └── BriefFormController.cs
-│   │   │   └── Session/
-│   │   │       └── SessionManager.cs
+│   │   │   ├── Session/
+│   │   │   │   └── SessionManager.cs
+│   │   │   └── FeatureFlags.cs         # Named constants for deferred features
 │   │   ├── Prefabs/
 │   │   │   ├── AdvisorOrb.prefab
 │   │   │   ├── SurfacePromptUI.prefab
@@ -512,6 +513,17 @@ SlatherMaterialOnIt ←── SurfaceAnchor (target mesh), TextureFetcher (textu
 **SlatherMaterialOnIt.cs**: swaps PBR maps on anchored mesh. Creates new Material instance, assigns albedo/roughness/metallic/normal. Applies passthrough lighting via Meta's environmental light estimation API per frame in `Update()` (justified — light estimation is a per-frame read, not an event). Fires `OnMaterialSelected`.
 
 **AdvisorRequester.cs**: listens for `OnMaterialSelected`, calls `POST /sessions/{id}/select`, passes `advisor_response` to `AdvisorSpeaker`.
+
+### FeatureFlags.cs
+
+Named constants for deferred features — trackable, grep-able, no TODO comments.
+
+```csharp
+public static class FeatureFlags
+{
+    public const bool DEFERRED_GAUSSIAN_SPLAT_SUPPORT = false;
+}
+```
 
 ### StratumConfig (ScriptableObject)
 
